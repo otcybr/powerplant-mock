@@ -1,0 +1,189 @@
+<h3 class="fw-bold mb-4 text-primary">
+    <i class="fas fa-sliders-h me-2"></i>Simulation Parameters
+</h3>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold">Load Parameters</label>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Initial Load (pu)</label>
+            <input type="number" class="form-control" id="initialLoad" min="0.1" max="1.0" step="0.1" value="0.4">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Final Load (pu)</label>
+            <input type="number" class="form-control" id="finalLoad" min="0.1" max="1.0" step="0.1" value="0.9">
+        </div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Duration (s)</label>
+            <input type="number" class="form-control" id="duration" min="10" max="1000" value="300">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Time Step (s)</label>
+            <input type="number" class="form-control" id="timeStep" min="0.1" max="5.0" step="0.1" value="1.0">
+        </div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold">Scenario Configuration</label>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Scenario Type</label>
+            <select class="form-select" id="scenarioType">
+                <option value="ramp">Ramp Transition</option>
+                <option value="step">Step Change</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Initial Temp (°C)</label>
+            <input type="number" class="form-control" id="initialTemp" value="500">
+        </div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <label class="form-label fw-semibold">Model Selection</label>
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="includePower" checked>
+        <label class="form-check-label" for="includePower">
+            <i class="fas fa-battery-full me-2"></i>Include Power Model
+        </label>
+    </div>
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="includeStress" checked>
+        <label class="form-check-label" for="includeStress">
+            <i class="fas fa-exclamation-triangle me-2"></i>Include Stress Analysis
+        </label>
+    </div>
+    <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="saveResults">
+        <label class="form-check-label" for="saveResults">
+            <i class="fas fa-save me-2"></i>Save Results
+        </label>
+    </div>
+</div>
+
+<!-- Advanced Model Parameters Section -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <label class="form-label fw-semibold">Advanced Model Parameters</label>
+        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#advancedParams">
+            <i class="fas fa-cog me-1"></i>Configure
+        </button>
+    </div>
+    
+    <div class="collapse" id="advancedParams">
+        <!-- Pressure Model -->
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Pressure Model</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small">C1 Constant</label>
+                        <input type="number" class="form-control form-control-sm" id="pressureC1" value="200.0" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Beta Exponent</label>
+                        <input type="number" class="form-control form-control-sm" id="pressureBeta" value="1.5" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Tau (time constant)</label>
+                        <input type="number" class="form-control form-control-sm" id="pressureTau" value="30.0" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Temperature Model -->
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="fas fa-thermometer-half me-2"></i>Temperature Model</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label small">a1 Coefficient</label>
+                        <input type="number" class="form-control form-control-sm" id="tempA1" value="1.5" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">a2 Coefficient</label>
+                        <input type="number" class="form-control form-control-sm" id="tempA2" value="0.8" step="0.1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Tau (time constant)</label>
+                        <input type="number" class="form-control form-control-sm" id="tempTau" value="60.0" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stress Model -->
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="fas fa-weight-hanging me-2"></i>Stress Model</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small">K Surface</label>
+                        <input type="number" class="form-control form-control-sm" id="stressKSurface" value="150.0" step="1.0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">K Bore</label>
+                        <input type="number" class="form-control form-control-sm" id="stressKBore" value="180.0" step="1.0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Stress Limit</label>
+                        <input type="number" class="form-control form-control-sm" id="stressLimit" value="231.0" step="1.0">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small">Safety Margin</label>
+                        <input type="number" class="form-control form-control-sm" id="safetyMargin" value="15.0" step="1.0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Power Model -->
+        <div class="card mb-3">
+            <div class="card-header bg-light">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Power Model</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small">Efficiency (%)</label>
+                        <input type="number" class="form-control form-control-sm" id="powerEfficiency" value="0.85" min="0.1" max="1.0" step="0.01">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small">Response Time (s)</label>
+                        <input type="number" class="form-control form-control-sm" id="powerResponseTime" value="5.0" step="0.1">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<button class="btn btn-simulate" id="runSimulation">
+    <i class="fas fa-play-circle me-2"></i>Run Simulation
+</button>
+
+<button class="btn btn-reset" id="resetParams">
+    <i class="fas fa-redo me-2"></i>Reset Parameters
+</button>
+
+<div class="status-indicator">
+    <div class="status-dot"></div>
+    <div>
+        <strong>System Ready</strong><br>
+        <small>API endpoint: http://localhost:8000/api/v1</small>
+    </div>
+</div>

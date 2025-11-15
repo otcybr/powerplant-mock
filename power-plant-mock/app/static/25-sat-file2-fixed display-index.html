@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Plant Simulator</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.26/dist/uPlot.iife.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/uplot@1.6.26/dist/uPlot.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #1abc9c;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+        }
+        
+        .input-section {
+            background: white;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .output-section {
+            background: #f8f9fa;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--secondary);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+            position: relative;
+        }
+        
+        .uplot-chart {
+            width: 100%;
+            height: 300px;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #e9ecef;
+            margin-bottom: 25px;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            padding: 15px 25px;
+            border-radius: 10px 10px 0 0;
+            margin-right: 5px;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            border: none;
+        }
+        
+        .btn-simulate {
+            background: linear-gradient(135deg, var(--success), #2ecc71);
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            width: 100%;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-simulate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 10px;
+            width: 100%;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .status-indicator {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .model-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid var(--info);
+        }
+        
+        .model-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .model-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .parameter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .parameter-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary);
+        }
+        
+        .parameter-name {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .parameter-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .calculated-value {
+            color: var(--success);
+        }
+        
+        .input-value {
+            color: var(--secondary);
+        }
+        
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.1); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        
+        @media (max-width: 768px) {
+            .input-section {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .metric-value {
+                font-size: 1.5rem;
+            }
+            
+            .parameter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .uplot-chart {
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <!-- Header -->
+                <div class="header-section">
+                    <div class="container">
+                        <h1 class="display-4 fw-bold mb-3">
+                            <i class="fas fa-bolt me-3"></i>Power Plant Simulator
+                        </h1>
+                        <p class="lead mb-0">Advanced Thermal Power Plant Modeling and Simulation Platform</p>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="container main-container">
+                    <div class="row g-0">
+                        <!-- Input Panel -->
+                        <div class="col-lg-4 col-md-5 input-section">
+                            <h3 class="fw-bold mb-4 text-primary">
+                                <i class="fas fa-sliders-h me-2"></i>Simulation Parameters
+                            </h3>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Load Parameters</label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Initial Load (pu)</label>
+                                        <input type="number" class="form-control" id="initialLoad" min="0.1" max="1.0" step="0.1" value="0.4">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Final Load (pu)</label>
+                                        <input type="number" class="form-control" id="finalLoad" min="0.1" max="1.0" step="0.1" value="0.9">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Duration (s)</label>
+                                        <input type="number" class="form-control" id="duration" min="10" max="1000" value="300">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Time Step (s)</label>
+                                        <input type="number" class="form-control" id="timeStep" min="0.1" max="5.0" step="0.1" value="1.0">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Scenario Configuration</label>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Scenario Type</label>
+                                        <select class="form-select" id="scenarioType">
+                                            <option value="ramp">Ramp Transition</option>
+                                            <option value="step">Step Change</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Initial Temp (°C)</label>
+                                        <input type="number" class="form-control" id="initialTemp" value="500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Model Selection</label>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="includePower" checked>
+                                    <label class="form-check-label" for="includePower">
+                                        <i class="fas fa-battery-full me-2"></i>Include Power Model
+                                    </label>
+                                </div>
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" id="includeStress" checked>
+                                    <label class="form-check-label" for="includeStress">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Include Stress Analysis
+                                    </label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="saveResults">
+                                    <label class="form-check-label" for="saveResults">
+                                        <i class="fas fa-save me-2"></i>Save Results
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Advanced Model Parameters Section -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <label class="form-label fw-semibold">Advanced Model Parameters</label>
+                                    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#advancedParams">
+                                        <i class="fas fa-cog me-1"></i>Configure
+                                    </button>
+                                </div>
+                                
+                                <div class="collapse" id="advancedParams">
+                                    <!-- Pressure Model -->
+                                    <div class="card mb-3">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Pressure Model</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">C1 Constant</label>
+                                                    <input type="number" class="form-control form-control-sm" id="pressureC1" value="200.0" step="0.1">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Beta Exponent</label>
+                                                    <input type="number" class="form-control form-control-sm" id="pressureBeta" value="1.5" step="0.1">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Tau (time constant)</label>
+                                                    <input type="number" class="form-control form-control-sm" id="pressureTau" value="30.0" step="0.1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Temperature Model -->
+                                    <div class="card mb-3">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0"><i class="fas fa-thermometer-half me-2"></i>Temperature Model</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">a1 Coefficient</label>
+                                                    <input type="number" class="form-control form-control-sm" id="tempA1" value="1.5" step="0.1">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">a2 Coefficient</label>
+                                                    <input type="number" class="form-control form-control-sm" id="tempA2" value="0.8" step="0.1">
+                                                </div>
+                                                <div class="col-md-4">
+                                                    <label class="form-label small">Tau (time constant)</label>
+                                                    <input type="number" class="form-control form-control-sm" id="tempTau" value="60.0" step="0.1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Stress Model -->
+                                    <div class="card mb-3">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0"><i class="fas fa-weight-hanging me-2"></i>Stress Model</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">K Surface</label>
+                                                    <input type="number" class="form-control form-control-sm" id="stressKSurface" value="150.0" step="1.0">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">K Bore</label>
+                                                    <input type="number" class="form-control form-control-sm" id="stressKBore" value="180.0" step="1.0">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">Stress Limit</label>
+                                                    <input type="number" class="form-control form-control-sm" id="stressLimit" value="231.0" step="1.0">
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label class="form-label small">Safety Margin</label>
+                                                    <input type="number" class="form-control form-control-sm" id="safetyMargin" value="15.0" step="1.0">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Power Model -->
+                                    <div class="card mb-3">
+                                        <div class="card-header bg-light">
+                                            <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Power Model</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row g-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label small">Efficiency (%)</label>
+                                                    <input type="number" class="form-control form-control-sm" id="powerEfficiency" value="0.85" min="0.1" max="1.0" step="0.01">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label small">Response Time (s)</label>
+                                                    <input type="number" class="form-control form-control-sm" id="powerResponseTime" value="5.0" step="0.1">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-simulate" id="runSimulation">
+                                <i class="fas fa-play-circle me-2"></i>Run Simulation
+                            </button>
+                            
+                            <button class="btn btn-reset" id="resetParams">
+                                <i class="fas fa-redo me-2"></i>Reset Parameters
+                            </button>
+
+                            <div class="status-indicator">
+                                <div class="status-dot"></div>
+                                <div>
+                                    <strong>System Ready</strong><br>
+                                    <small>API endpoint: http://localhost:8000/api/v1</small></small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Output Panel -->
+                        <div class="col-lg-8 col-md-7 output-section">
+                            <h3 class="fw-bold mb-4 text-primary">
+                                <i class="fas fa-chart-line me-2"></i>Simulation Results
+                            </h3>
+
+                            <!-- Navigation Tabs -->
+                            <ul class="nav nav-tabs nav-tabs-custom" id="resultsTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+                                        <i class="fas fa-chart-bar me-2"></i>Overview
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="model-analysis-tab" data-bs-toggle="tab" data-bs-target="#model-analysis" type="button" role="tab">
+                                        <i class="fas fa-cogs me-2"></i>Model Analysis
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="stress-analysis-tab" data-bs-toggle="tab" data-bs-target="#stress-analysis" type="button" role="tab">
+                                        <i class="fas fa-weight-hanging me-2"></i>Stress Analysis
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- Tab Contents -->
+                            <div class="tab-content" id="resultsTabContent">
+                                <!-- Overview Tab -->
+                                <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                                    <!-- Metrics -->
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-3 col-6">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Max Pressure</div>
+                                                <div class="metric-value">1.024</div>
+                                                <small class="text-muted">per unit</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Max Temperature</div>
+                                                <div class="metric-value">542.6</div>
+                                                <small class="text-muted">°C</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Peak Stress</div>
+                                                <div class="metric-value">189.3</div>
+                                                <small class="text-muted">MPa</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-6">
+                                            <div class="metric-card">
+                                                <div class="metric-label">Rise Time</div>
+                                                <div class="metric-value">45.2</div>
+                                                <small class="text-muted">seconds</small>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Charts -->
+                                    <div class="chart-container">
+                                        <div class="chart-title">
+                                            <i class="fas fa-chart-line"></i>Load and Power Dynamics
+                                        </div>
+                                        <div id="loadPowerChart" class="uplot-chart"></div>
+                                        <div class="chart-legend" id="loadPowerLegend"></div>
+                                    </div>
+
+                                    <div class="chart-container">
+                                        <div class="chart-title">
+                                            <i class="fas fa-thermometer-half"></i>Pressure and Temperature Profile
+                                        </div>
+                                        <div id="pressureTempChart" class="uplot-chart"></div>
+                                        <div class="chart-legend" id="pressureTempLegend"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Model Analysis Tab -->
+                                <div class="tab-pane fade" id="model-analysis" role="tabpanel">
+                                    <!-- Pressure Model Section -->
+                                    <div class="model-section">
+                                        <div class="model-header">
+                                            <div class="model-title">
+                                                <i class="fas fa-tachometer-alt"></i>Pressure Model Analysis
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="parameter-grid">
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">C1 Constant</div>
+                                                <div class="parameter-value input-value">200.0</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Beta Exponent</div>
+                                                <div class="parameter-value input-value">1.5</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Tau (time constant)</div>
+                                                <div class="parameter-value input-value">30.0 s</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Max Pressure</div>
+                                                <div class="parameter-value calculated-value">1.024 pu</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Pressure Overshoot</div>
+                                                <div class="parameter-value calculated-value">2.4%</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Settling Time</div>
+                                                <div class="parameter-value calculated-value">45.2 s</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="chart-container">
+                                            <div class="chart-title">
+                                                <i class="fas fa-wave-square"></i>Pressure Response to Load Change
+                                            </div>
+                                            <div id="pressureAnalysisChart" class="uplot-chart"></div>
+                                            <div class="chart-legend" id="pressureAnalysisLegend"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Temperature Model Section -->
+                                    <div class="model-section">
+                                        <div class="model-header">
+                                            <div class="model-title">
+                                                <i class="fas fa-thermometer-half"></i>Temperature Model Analysis
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="parameter-grid">
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">a1 Coefficient</div>
+                                                <div class="parameter-value input-value">1.5</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">a2 Coefficient</div>
+                                                <div class="parameter-value input-value">0.8</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Tau (time constant)</div>
+                                                <div class="parameter-value input-value">60.0 s</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Max Temperature</div>
+                                                <div class="parameter-value calculated-value">542.6 °C</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Temp Rise</div>
+                                                <div class="parameter-value calculated-value">42.6 °C</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Thermal Time Constant</div>
+                                                <div class="parameter-value calculated-value">58.3 s</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="chart-container">
+                                            <div class="chart-title">
+                                                <i class="fas fa-fire"></i>Temperature Dynamics
+                                            </div>
+                                            <div id="temperatureAnalysisChart" class="uplot-chart"></div>
+                                            <div class="chart-legend" id="temperatureAnalysisLegend"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Stress Analysis Tab -->
+                                <div class="tab-pane fade" id="stress-analysis" role="tabpanel">
+                                    <!-- Stress Model Section -->
+                                    <div class="model-section">
+                                        <div class="model-header">
+                                            <div class="model-title">
+                                                <i class="fas fa-weight-hanging"></i>Stress Model Analysis
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="parameter-grid">
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">K Surface</div>
+                                                <div class="parameter-value input-value">150.0</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">K Bore</div>
+                                                <div class="parameter-value input-value">180.0</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Stress Limit</div>
+                                                <div class="parameter-value input-value">231.0 MPa</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Safety Margin</div>
+                                                <div class="parameter-value input-value">15.0 MPa</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Max Surface Stress</div>
+                                                <div class="parameter-value calculated-value">189.3 MPa</div>
+                                            </div>
+                                            <div class="parameter-card">
+                                                <div class="parameter-name">Max Bore Stress</div>
+                                                <div class="parameter-value calculated-value">176.8 MPa</div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="chart-container">
+                                            <div class="chart-title">
+                                                <i class="fas fa-compress-alt"></i>Rotor Stress vs Load Startup
+                                            </div>
+                                            <div id="stressLoadChart" class="uplot-chart"></div>
+                                            <div class="chart-legend" id="stressLoadLegend"></div>
+                                        </div>
+                                        
+                                        <div class="chart-container">
+                                            <div class="chart-title">
+                                                <i class="fas fa-exclamation-circle"></i>Stress Limits and Margins
+                                            </div>
+                                            <div id="stressLimitsChart" class="uplot-chart"></div>
+                                            <div class="chart-legend" id="stressLimitsLegend"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Chart instances storage
+        const charts = {};
+        
+        // Color scheme for charts
+        const colors = {
+            load: '#3498db',
+            power: '#e74c3c',
+            pressure: '#9b59b6',
+            temperature: '#e67e22',
+            surfaceStress: '#2ecc71',
+            boreStress: '#f39c12',
+            stressLimit: '#e74c3c',
+            safetyMargin: '#95a5a6'
+        };
+
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        // ==================== NEW FUNCTIONS FOR LAST SIMULATION LOADING ====================
+
+        // Test API connection
+        async function testAPIConnection() {
+            try {
+                const response = await fetch('/health');
+                if (response.ok) {
+                    console.log('✅ API is accessible');
+                    // Update status indicator
+                    const statusIndicator = document.querySelector('.status-indicator');
+                    statusIndicator.innerHTML = `
+                        <div class="status-dot" style="background: #27ae60;"></div>
+                        <div>
+                            <strong>API Connected</strong><br>
+                            <small>Ready to load simulations</small>
+                        </div>
+                    `;
+                    return true;
+                }
+            } catch (error) {
+                console.error('❌ Cannot connect to API:', error);
+                // Update status indicator
+                const statusIndicator = document.querySelector('.status-indicator');
+                statusIndicator.innerHTML = `
+                    <div class="status-dot" style="background: #e74c3c;"></div>
+                    <div>
+                        <strong>API Connection Failed</strong><br>
+                        <small>Check if server is running on localhost:8000</small>
+                    </div>
+                `;
+                return false;
+            }
+        }
+
+        // Check for and load the last simulation
+        async function loadLastSimulation() {
+            try {
+                console.log("🔍 Searching for last simulation...");
+                
+                const response = await fetch('/api/v1/simulations');
+                if (response.ok) {
+                    const simulations = await response.json();
+                    
+                    if (simulations && simulations.length > 0) {
+                        // Sort by creation time (newest first) and get the most recent
+                        const sortedSimulations = simulations.sort((a, b) => 
+                            new Date(b.created_at) - new Date(a.created_at)
+                        );
+                        
+                        const lastSimulation = sortedSimulations[0];
+                        console.log('📊 Last simulation found:', lastSimulation);
+                        
+                        // Display simulation info
+                        displaySimulationInfo(lastSimulation);
+                        
+                        // Load the actual simulation data
+                        const simulationData = await loadSimulationById(lastSimulation.simulation_id);
+                        
+                        if (simulationData) {
+                            console.log('✅ Successfully loaded last simulation data');
+                            return simulationData;
+                        }
+                    } else {
+                        console.log('📝 No simulations found in storage');
+                        return null;
+                    }
+                }
+            } catch (error) {
+                console.log('❌ Error checking for last simulation:', error.message);
+                return null;
+            }
+        }
+
+        // Display simulation information
+        function displaySimulationInfo(simulation) {
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'alert alert-info mt-3';
+            infoDiv.innerHTML = `
+                <h6><i class="fas fa-history me-2"></i>Last Simulation Loaded</h6>
+                <div class="row small">
+                    <div class="col-md-4"><strong>ID:</strong> ${simulation.simulation_id}</div>
+                    <div class="col-md-4"><strong>Created:</strong> ${new Date(simulation.created_at).toLocaleString()}</div>
+                    <div class="col-md-4"><strong>Duration:</strong> ${simulation.duration || 'N/A'} points</div>
+                </div>
+                <div class="row small mt-1">
+                    <div class="col-md-4"><strong>Initial Load:</strong> ${simulation.initial_load?.toFixed(3) || 'N/A'}</div>
+                    <div class="col-md-4"><strong>Final Load:</strong> ${simulation.final_load?.toFixed(3) || 'N/A'}</div>
+                    <div class="col-md-4"><strong>File Size:</strong> ${simulation.file_size ? (simulation.file_size / 1024).toFixed(2) + ' KB' : 'N/A'}</div>
+                </div>
+            `;
+            
+            // Add to the output section
+            const outputSection = document.querySelector('.output-section');
+            const existingAlert = outputSection.querySelector('.alert-info');
+            if (existingAlert) {
+                existingAlert.remove();
+            }
+            outputSection.insertBefore(infoDiv, outputSection.firstChild);
+        }
+
+        // Load a specific simulation by ID
+        async function loadSimulationById(simulationId) {
+            try {
+                console.log(`📥 Loading simulation: ${simulationId}`);
+                
+                const response = await fetch(`/api/v1/simulations/${simulationId}`);
+                if (response.ok) {
+                    const simulationData = await response.json();
+                    console.log('📈 Loaded simulation data');
+                    
+                    // Update charts with real data
+                    const advancedParams = getAdvancedParameters();
+                    updateChartsWithAPIData(simulationData, advancedParams);
+                    updateMetricsDisplay(simulationData.metrics);
+                    
+                    return simulationData;
+                } else {
+                    console.error(`❌ Failed to load simulation: ${response.status}`);
+                    return null;
+                }
+            } catch (error) {
+                console.error('❌ Error loading simulation:', error);
+                return null;
+            }
+        }
+
+        // Generate real simulation data via API
+        async function generateRealData() {
+            console.log("🚀 Generating real simulation data...");
+            
+            const quickSimParams = {
+                initial_load: 0.4,
+                final_load: 0.9,
+                duration: 200,
+                time_step: 1.0,
+                scenario_type: "ramp",
+                initial_temperature: 500.0,
+                include_power_model: true,
+                include_stress_model: true,
+                save_results: true
+            };
+            
+            try {
+                const response = await fetch('/api/v1/simulate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(quickSimParams)
+                });
+                
+                if (response.ok) {
+                    const realData = await response.json();
+                    console.log('✅ Real simulation data generated:', realData);
+                    
+                    const advancedParams = getAdvancedParameters();
+                    updateChartsWithAPIData(realData, advancedParams);
+                    updateMetricsDisplay(realData.metrics);
+                    
+                    return realData;
+                } else {
+                    throw new Error(`API returned ${response.status}`);
+                }
+            } catch (error) {
+                console.log('❌ Using sample data (API unavailable):', error.message);
+                // Fall back to sample data
+                const sampleData = generateSampleData();
+                const advancedParams = getAdvancedParameters();
+                initializeCharts(sampleData, advancedParams);
+                return sampleData;
+            }
+        }
+
+        // Smart initialization - tries last simulation first
+        async function initializeApp() {
+            console.log('🚀 Power Plant Simulator Initializing...');
+            
+            // First, try to load the last simulation
+            const lastSimData = await loadLastSimulation();
+            
+            if (!lastSimData) {
+                console.log('📝 No existing simulations found, checking API...');
+                
+                // Test if API is available
+                const apiAvailable = await testAPIConnection();
+                
+                if (apiAvailable) {
+                    console.log('🔧 API available, generating new simulation...');
+                    await generateRealData();
+                } else {
+                    console.log('🎨 API unavailable, using sample data...');
+                    const sampleData = generateSampleData();
+                    const advancedParams = getAdvancedParameters();
+                    initializeCharts(sampleData, advancedParams);
+                    updateMetricsDisplay(sampleData.metrics);
+                }
+            }
+        }
+
+        // ==================== EXISTING FUNCTIONS ====================
+
+        // Simulation button handler
+        document.getElementById('runSimulation').addEventListener('click', function() {
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Running Simulation...';
+            this.disabled = true;
+            
+            // Get all parameters
+            const simulationParams = getSimulationParameters();
+            const advancedParams = getAdvancedParameters();
+            
+            // Call your existing API
+            fetch('/api/v1/simulate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(simulationParams)
+            })
+            .then(response => response.json())
+            .then(data => {
+                this.innerHTML = '<i class="fas fa-check-circle me-2"></i>Simulation Complete!';
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                    // Update charts with real API data
+                    updateChartsWithAPIData(data, advancedParams);
+                    // Reload to show the new simulation as last
+                    loadLastSimulation();
+                }, 1500);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                this.innerHTML = '<i class="fas fa-exclamation-triangle me-2"></i>Simulation Failed';
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+                }, 2000);
+            });
+        });
+
+        // Reset parameters
+        document.getElementById('resetParams').addEventListener('click', function() {
+            document.getElementById('initialLoad').value = 0.4;
+            document.getElementById('finalLoad').value = 0.9;
+            document.getElementById('duration').value = 300;
+            document.getElementById('timeStep').value = 1.0;
+            document.getElementById('scenarioType').value = 'ramp';
+            document.getElementById('initialTemp').value = 500;
+            document.getElementById('includePower').checked = true;
+            document.getElementById('includeStress').checked = true;
+            document.getElementById('saveResults').checked = false;
+            
+            // Reset advanced parameters
+            document.getElementById('pressureC1').value = 200.0;
+            document.getElementById('pressureBeta').value = 1.5;
+            document.getElementById('pressureTau').value = 30.0;
+            document.getElementById('tempA1').value = 1.5;
+            document.getElementById('tempA2').value = 0.8;
+            document.getElementById('tempTau').value = 60.0;
+            document.getElementById('stressKSurface').value = 150.0;
+            document.getElementById('stressKBore').value = 180.0;
+            document.getElementById('stressLimit').value = 231.0;
+            document.getElementById('safetyMargin').value = 15.0;
+            document.getElementById('powerEfficiency').value = 0.85;
+            document.getElementById('powerResponseTime').value = 5.0;
+        });
+
+        // Get simulation parameters (compatible with your existing API)
+        function getSimulationParameters() {
+            return {
+                initial_load: parseFloat(document.getElementById('initialLoad').value),
+                final_load: parseFloat(document.getElementById('finalLoad').value),
+                duration: parseInt(document.getElementById('duration').value),
+                time_step: parseFloat(document.getElementById('timeStep').value),
+                scenario_type: document.getElementById('scenarioType').value,
+                initial_temperature: parseFloat(document.getElementById('initialTemp').value),
+                include_power_model: document.getElementById('includePower').checked,
+                include_stress_model: document.getElementById('includeStress').checked,
+                save_results: document.getElementById('saveResults').checked
+            };
+        }
+
+        // Get advanced parameters
+        function getAdvancedParameters() {
+            return {
+                pressure: {
+                    C1: parseFloat(document.getElementById('pressureC1').value),
+                    beta: parseFloat(document.getElementById('pressureBeta').value),
+                    tau_p: parseFloat(document.getElementById('pressureTau').value)
+                },
+                temperature: {
+                    a1: parseFloat(document.getElementById('tempA1').value),
+                    a2: parseFloat(document.getElementById('tempA2').value),
+                    tau_t: parseFloat(document.getElementById('tempTau').value)
+                },
+                stress: {
+                    k_surface: parseFloat(document.getElementById('stressKSurface').value),
+                    k_bore: parseFloat(document.getElementById('stressKBore').value),
+                    stress_limit: parseFloat(document.getElementById('stressLimit').value),
+                    safety_margin: parseFloat(document.getElementById('safetyMargin').value)
+                },
+                power: {
+                    efficiency: parseFloat(document.getElementById('powerEfficiency').value),
+                    response_time: parseFloat(document.getElementById('powerResponseTime').value)
+                }
+            };
+        }
+
+        // Update charts with API data
+        function updateChartsWithAPIData(apiData, advancedParams) {
+            // Convert API data to uPlot format
+            const data = convertAPIDataToUPlot(apiData);
+            
+            // Initialize or update all charts
+            initializeCharts(data, advancedParams);
+            
+            // Update metrics display
+            updateMetricsDisplay(apiData.metrics);
+            
+            // Update model parameter displays
+            updateModelParameterDisplays(advancedParams, apiData.metrics);
+        }
+
+        // Convert your API data format to uPlot format
+        function convertAPIDataToUPlot(apiData) {
+            // Time is always the first series
+            const time = apiData.time;
+            
+            return {
+                time: time,
+                load: apiData.load_profile,
+                power: apiData.power_output || [],
+                pressure: apiData.pressure,
+                temperature: apiData.temperature,
+                surface_stress: apiData.surface_stress || [],
+                bore_stress: apiData.bore_stress || []
+            };
+        }
+
+        // Initialize uPlot charts
+        function initializeCharts(data, advancedParams) {
+            // Load and Power Chart
+            initializeLoadPowerChart(data);
+            
+            // Pressure and Temperature Chart
+            initializePressureTempChart(data);
+            
+            // Pressure Analysis Chart
+            initializePressureAnalysisChart(data);
+            
+            // Temperature Analysis Chart
+            initializeTemperatureAnalysisChart(data);
+            
+            // Stress Analysis Charts
+            if (data.surface_stress && data.surface_stress.length > 0) {
+                initializeStressLoadChart(data, advancedParams);
+                initializeStressLimitsChart(data, advancedParams);
+            }
+        }
+
+        // Load and Power Chart
+        function initializeLoadPowerChart(data) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            // Load profile
+            if (data.load && data.load.length > 0) {
+                series.push({
+                    label: "Load",
+                    stroke: colors.load,
+                    width: 2
+                });
+                chartData.push(data.load);
+            }
+            
+            // Power output
+            if (data.power && data.power.length > 0) {
+                series.push({
+                    label: "Power Output",
+                    stroke: colors.power,
+                    width: 2,
+                    dash: [5, 5]
+                });
+                chartData.push(data.power);
+            }
+            
+            const opts = {
+                title: "Load and Power Dynamics",
+                width: document.getElementById('loadPowerChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        range: [0, 1.1]
+                    }
+                }
+            };
+            
+            if (charts.loadPower) {
+                charts.loadPower.setData(chartData);
+            } else {
+                charts.loadPower = new uPlot(opts, chartData, document.getElementById('loadPowerChart'));
+            }
+            
+            updateLegend('loadPowerLegend', series.slice(1));
+        }
+
+        // Pressure and Temperature Chart (dual Y-axis)
+        function initializePressureTempChart(data) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            // Pressure
+            if (data.pressure && data.pressure.length > 0) {
+                series.push({
+                    label: "Pressure",
+                    stroke: colors.pressure,
+                    width: 2,
+                    scale: "y"
+                });
+                chartData.push(data.pressure);
+            }
+            
+            // Temperature
+            if (data.temperature && data.temperature.length > 0) {
+                series.push({
+                    label: "Temperature",
+                    stroke: colors.temperature,
+                    width: 2,
+                    scale: "y1"
+                });
+                chartData.push(data.temperature);
+            }
+            
+            const opts = {
+                title: "Pressure and Temperature Profile",
+                width: document.getElementById('pressureTempChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        side: 0,
+                        label: "Pressure (pu)"
+                    },
+                    y1: {
+                        side: 1,
+                        label: "Temperature (°C)"
+                    }
+                }
+            };
+            
+            if (charts.pressureTemp) {
+                charts.pressureTemp.setData(chartData);
+            } else {
+                charts.pressureTemp = new uPlot(opts, chartData, document.getElementById('pressureTempChart'));
+            }
+            
+            updateLegend('pressureTempLegend', series.slice(1));
+        }
+
+        // Pressure Analysis Chart
+        function initializePressureAnalysisChart(data) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            if (data.pressure && data.pressure.length > 0) {
+                series.push({
+                    label: "Pressure",
+                    stroke: colors.pressure,
+                    width: 2
+                });
+                chartData.push(data.pressure);
+            }
+            
+            if (data.load && data.load.length > 0) {
+                series.push({
+                    label: "Load",
+                    stroke: colors.load,
+                    width: 1,
+                    dash: [5, 5]
+                });
+                chartData.push(data.load);
+            }
+            
+            const opts = {
+                title: "Pressure Response Analysis",
+                width: document.getElementById('pressureAnalysisChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        range: [0, 1.2]
+                    }
+                }
+            };
+            
+            if (charts.pressureAnalysis) {
+                charts.pressureAnalysis.setData(chartData);
+            } else {
+                charts.pressureAnalysis = new uPlot(opts, chartData, document.getElementById('pressureAnalysisChart'));
+            }
+            
+            updateLegend('pressureAnalysisLegend', series.slice(1));
+        }
+
+        // Temperature Analysis Chart
+        function initializeTemperatureAnalysisChart(data) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            if (data.temperature && data.temperature.length > 0) {
+                series.push({
+                    label: "Temperature",
+                    stroke: colors.temperature,
+                    width: 2
+                });
+                chartData.push(data.temperature);
+            }
+            
+            const opts = {
+                title: "Temperature Dynamics",
+                width: document.getElementById('temperatureAnalysisChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        range: [480, 560]
+                    }
+                }
+            };
+            
+            if (charts.temperatureAnalysis) {
+                charts.temperatureAnalysis.setData(chartData);
+            } else {
+                charts.temperatureAnalysis = new uPlot(opts, chartData, document.getElementById('temperatureAnalysisChart'));
+            }
+            
+            updateLegend('temperatureAnalysisLegend', series.slice(1));
+        }
+
+        // Stress vs Load Chart
+        function initializeStressLoadChart(data, advancedParams) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            if (data.surface_stress && data.surface_stress.length > 0) {
+                series.push({
+                    label: "Surface Stress",
+                    stroke: colors.surfaceStress,
+                    width: 2
+                });
+                chartData.push(data.surface_stress);
+            }
+            
+            if (data.bore_stress && data.bore_stress.length > 0) {
+                series.push({
+                    label: "Bore Stress",
+                    stroke: colors.boreStress,
+                    width: 2
+                });
+                chartData.push(data.bore_stress);
+            }
+            
+            if (data.load && data.load.length > 0) {
+                series.push({
+                    label: "Load",
+                    stroke: colors.load,
+                    width: 1,
+                    scale: "y1"
+                });
+                chartData.push(data.load.map(l => l * 100));
+            }
+            
+            const opts = {
+                title: "Stress vs Load",
+                width: document.getElementById('stressLoadChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        side: 0,
+                        label: "Stress (MPa)"
+                    },
+                    y1: {
+                        side: 1,
+                        label: "Load (%)",
+                        range: [0, 110]
+                    }
+                }
+            };
+            
+            if (charts.stressLoad) {
+                charts.stressLoad.setData(chartData);
+            } else {
+                charts.stressLoad = new uPlot(opts, chartData, document.getElementById('stressLoadChart'));
+            }
+            
+            updateLegend('stressLoadLegend', series.slice(1));
+        }
+
+        // Stress Limits Chart
+        function initializeStressLimitsChart(data, advancedParams) {
+            const series = [
+                { label: "Time", value: "{YYYY}-{MM}-{DD} {HH}:{mm}:{ss}" }
+            ];
+            
+            const chartData = [data.time];
+            
+            if (data.surface_stress && data.surface_stress.length > 0) {
+                series.push({
+                    label: "Surface Stress",
+                    stroke: colors.surfaceStress,
+                    width: 2
+                });
+                chartData.push(data.surface_stress);
+            }
+            
+            // Add stress limit line
+            const stressLimit = advancedParams.stress.stress_limit || 231.0;
+            const stressLimitData = data.time.map(() => stressLimit);
+            
+            series.push({
+                label: "Stress Limit",
+                stroke: colors.stressLimit,
+                width: 2,
+                dash: [10, 5]
+            });
+            chartData.push(stressLimitData);
+            
+            // Add safety margin line
+            const safetyMargin = advancedParams.stress.safety_margin || 15.0;
+            const safetyMarginData = data.time.map(() => stressLimit - safetyMargin);
+            
+            series.push({
+                label: "Safety Margin",
+                stroke: colors.safetyMargin,
+                width: 1,
+                dash: [5, 5]
+            });
+            chartData.push(safetyMarginData);
+            
+            const opts = {
+                title: "Stress Limits and Safety Margins",
+                width: document.getElementById('stressLimitsChart').offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: {
+                        range: [0, stressLimit + 50]
+                    }
+                }
+            };
+            
+            if (charts.stressLimits) {
+                charts.stressLimits.setData(chartData);
+            } else {
+                charts.stressLimits = new uPlot(opts, chartData, document.getElementById('stressLimitsChart'));
+            }
+            
+            updateLegend('stressLimitsLegend', series.slice(1));
+        }
+
+        // Update legend
+        function updateLegend(legendId, series) {
+            const legend = document.getElementById(legendId);
+            if (!legend) return;
+            
+            legend.innerHTML = '';
+            
+            series.forEach(serie => {
+                const item = document.createElement('div');
+                item.className = 'legend-item';
+                item.innerHTML = `
+                    <div class="legend-color" style="background-color: ${serie.stroke}"></div>
+                    <span>${serie.label}</span>
+                `;
+                legend.appendChild(item);
+            });
+        }
+
+        // Update metrics display
+        function updateMetricsDisplay(metrics) {
+            if (!metrics) return;
+            
+            // Update metric cards with actual data
+            const metricCards = document.querySelectorAll('.metric-card');
+            
+            if (metricCards.length >= 4 && metrics.max_pressure) {
+                metricCards[0].querySelector('.metric-value').textContent = metrics.max_pressure.toFixed(3);
+            }
+            if (metricCards.length >= 4 && metrics.max_temperature) {
+                metricCards[1].querySelector('.metric-value').textContent = metrics.max_temperature.toFixed(1);
+            }
+            if (metricCards.length >= 4 && metrics.max_stress) {
+                metricCards[2].querySelector('.metric-value').textContent = metrics.max_stress.toFixed(1);
+            }
+            if (metricCards.length >= 4 && metrics.rise_time) {
+                metricCards[3].querySelector('.metric-value').textContent = metrics.rise_time.toFixed(1);
+            }
+        }
+
+        // Update model parameter displays
+        function updateModelParameterDisplays(advancedParams, metrics) {
+            // This would update the model analysis sections with actual data
+            console.log('Updating model parameters:', advancedParams, metrics);
+        }
+
+        // Generate sample data for initial display
+        function generateSampleData() {
+            const duration = 300;
+            const timeStep = 1;
+            const time = [];
+            const load = [];
+            const pressure = [];
+            const temperature = [];
+            
+            for (let t = 0; t <= duration; t += timeStep) {
+                time.push(t);
+                // Sample ramp load profile
+                const loadVal = 0.4 + (0.5 * (t / duration));
+                load.push(loadVal);
+                
+                // Sample pressure response
+                pressure.push(0.8 + (0.3 * loadVal) + (0.1 * Math.sin(t/50)));
+                
+                // Sample temperature response
+                temperature.push(500 + (50 * loadVal) + (10 * Math.sin(t/30)));
+            }
+            
+            return {
+                time: time,
+                load: load,
+                power: load.map(l => l * 0.95), // 95% efficiency
+                pressure: pressure,
+                temperature: temperature,
+                surface_stress: load.map(l => 150 + (50 * l)),
+                bore_stress: load.map(l => 130 + (40 * l))
+            };
+        }
+
+        // COPY AND PASTE THIS FUNCTION FIRST:
+function displaySimpleCharts(simulationData) {
+    console.log('📊 Creating simple charts...');
+    
+    // Prepare data
+    const time = simulationData.time;
+    const load = simulationData.load_profile;
+    const pressure = simulationData.pressure;
+    const temperature = simulationData.temperature;
+    const power = simulationData.power_output || [];
+    
+    console.log('Chart data ready:', {
+        timePoints: time.length,
+        loadRange: `${load[0].toFixed(3)} to ${load[load.length-1].toFixed(3)}`,
+        pressureRange: `${Math.min(...pressure).toFixed(3)} to ${Math.max(...pressure).toFixed(3)}`,
+        temperatureRange: `${Math.min(...temperature).toFixed(1)} to ${Math.max(...temperature).toFixed(1)}°C`
+    });
+    
+    // Clear existing charts
+    const chartContainers = ['loadPowerChart', 'pressureTempChart'];
+    chartContainers.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.innerHTML = '';
+    });
+    
+    // Chart 1: Load and Power
+    try {
+        const loadPowerElement = document.getElementById('loadPowerChart');
+        if (loadPowerElement) {
+            const series = [
+                { label: "Time" },
+                { label: "Load", stroke: "#3498db", width: 2 }
+            ];
+            
+            const data = [time, load];
+            
+            if (power.length > 0) {
+                series.push({ label: "Power", stroke: "#e74c3c", width: 2 });
+                data.push(power);
+            }
+            
+            const opts = {
+                title: "Load and Power Dynamics",
+                width: loadPowerElement.offsetWidth,
+                height: 300,
+                series: series
+            };
+            
+            // Destroy old chart if exists
+            if (window.charts && window.charts.loadPower && window.charts.loadPower.destroy) {
+                window.charts.loadPower.destroy();
+            }
+            
+            window.charts = window.charts || {};
+            window.charts.loadPower = new uPlot(opts, data, loadPowerElement);
+            console.log('✅ Load/Power chart created');
+        }
+    } catch (error) {
+        console.log('❌ Load/Power chart error:', error.message);
+    }
+    
+    // Chart 2: Pressure and Temperature
+    try {
+        const pressureTempElement = document.getElementById('pressureTempChart');
+        if (pressureTempElement) {
+            const series = [
+                { label: "Time" },
+                { label: "Pressure", stroke: "#9b59b6", width: 2, scale: "y" },
+                { label: "Temperature", stroke: "#e67e22", width: 2, scale: "y1" }
+            ];
+            
+            const data = [time, pressure, temperature];
+            
+            const opts = {
+                title: "Pressure and Temperature Profile",
+                width: pressureTempElement.offsetWidth,
+                height: 300,
+                series: series,
+                scales: {
+                    x: { time: false },
+                    y: { side: 0, label: "Pressure (pu)" },
+                    y1: { side: 1, label: "Temperature (°C)" }
+                }
+            };
+            
+            // Destroy old chart if exists
+            if (window.charts && window.charts.pressureTemp && window.charts.pressureTemp.destroy) {
+                window.charts.pressureTemp.destroy();
+            }
+            
+            window.charts = window.charts || {};
+            window.charts.pressureTemp = new uPlot(opts, data, pressureTempElement);
+            console.log('✅ Pressure/Temperature chart created');
+        }
+    } catch (error) {
+        console.log('❌ Pressure/Temperature chart error:', error.message);
+    }
+    
+    // Update metrics
+    updateMetrics(simulationData.metrics);
+}
+
+function updateMetrics(metrics) {
+    if (!metrics) return;
+    
+    console.log('Updating metrics:', metrics);
+    
+    // Find and update metric cards
+    const metricCards = document.querySelectorAll('.metric-card');
+    if (metricCards.length >= 4) {
+        if (metrics.max_pressure !== undefined) {
+            metricCards[0].querySelector('.metric-value').textContent = metrics.max_pressure.toFixed(3);
+        }
+        if (metrics.max_temperature !== undefined) {
+            metricCards[1].querySelector('.metric-value').textContent = metrics.max_temperature.toFixed(1);
+        }
+        if (metrics.max_stress !== undefined) {
+            metricCards[2].querySelector('.metric-value').textContent = metrics.max_stress.toFixed(1);
+        }
+        if (metrics.rise_time !== undefined) {
+            metricCards[3].querySelector('.metric-value').textContent = metrics.rise_time.toFixed(1);
+        }
+    }
+    console.log('✅ Metrics updated');
+}
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('Power Plant Simulator with uPlot initialized');
+            await initializeApp();
+        });
+    </script>
+</body>
+</html>

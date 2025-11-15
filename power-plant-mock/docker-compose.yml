@@ -1,0 +1,14 @@
+services:
+  power-plant-sim:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+    volumes:
+      - ./app:/app
+      - ./data:/data
+      - ./config:/app/config
+      - ./css:/app/static/css
+      - ./js:/app/static/js
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload

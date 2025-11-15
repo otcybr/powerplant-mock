@@ -1,0 +1,223 @@
+<h3 class="fw-bold mb-4 text-primary">
+    <i class="fas fa-chart-line me-2"></i>Simulation Results
+</h3>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-tabs nav-tabs-custom" id="resultsTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+            <i class="fas fa-chart-bar me-2"></i>Overview
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="model-analysis-tab" data-bs-toggle="tab" data-bs-target="#model-analysis" type="button" role="tab">
+            <i class="fas fa-cogs me-2"></i>Model Analysis
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="stress-analysis-tab" data-bs-toggle="tab" data-bs-target="#stress-analysis" type="button" role="tab">
+            <i class="fas fa-weight-hanging me-2"></i>Stress Analysis
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Contents -->
+<div class="tab-content" id="resultsTabContent">
+    <!-- Overview Tab -->
+    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+        <!-- Metrics -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Max Pressure</div>
+                    <div class="metric-value" id="metricMaxPressure">1.024</div>
+                    <small class="text-muted">per unit</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Max Temperature</div>
+                    <div class="metric-value" id="metricMaxTemperature">542.6</div>
+                    <small class="text-muted">°C</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Peak Stress</div>
+                    <div class="metric-value" id="metricPeakStress">189.3</div>
+                    <small class="text-muted">MPa</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Rise Time</div>
+                    <div class="metric-value" id="metricRiseTime">45.2</div>
+                    <small class="text-muted">seconds</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="chart-container">
+            <div class="chart-title">
+                <i class="fas fa-chart-line"></i>Load and Power Dynamics
+            </div>
+            <div id="loadPowerChart" class="uplot-chart"></div>
+            <div class="chart-legend" id="loadPowerLegend"></div>
+        </div>
+
+        <div class="chart-container">
+            <div class="chart-title">
+                <i class="fas fa-thermometer-half"></i>Pressure and Temperature Profile
+            </div>
+            <div id="pressureTempChart" class="uplot-chart"></div>
+            <div class="chart-legend" id="pressureTempLegend"></div>
+        </div>
+    </div>
+
+    <!-- Model Analysis Tab -->
+    <div class="tab-pane fade" id="model-analysis" role="tabpanel">
+        <!-- Pressure Model Section -->
+        <div class="model-section">
+            <div class="model-header">
+                <div class="model-title">
+                    <i class="fas fa-tachometer-alt"></i>Pressure Model Analysis
+                </div>
+            </div>
+            
+            <div class="parameter-grid">
+                <div class="parameter-card">
+                    <div class="parameter-name">C1 Constant</div>
+                    <div class="parameter-value input-value" id="paramC1">200.0</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Beta Exponent</div>
+                    <div class="parameter-value input-value" id="paramBeta">1.5</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Tau (time constant)</div>
+                    <div class="parameter-value input-value" id="paramTauP">30.0 s</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Max Pressure</div>
+                    <div class="parameter-value calculated-value" id="paramMaxPressure">1.024 pu</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Pressure Overshoot</div>
+                    <div class="parameter-value calculated-value" id="paramOvershoot">2.4%</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Settling Time</div>
+                    <div class="parameter-value calculated-value" id="paramSettlingTime">45.2 s</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-wave-square"></i>Pressure Response to Load Change
+                </div>
+                <div id="pressureAnalysisChart" class="uplot-chart"></div>
+                <div class="chart-legend" id="pressureAnalysisLegend"></div>
+            </div>
+        </div>
+
+        <!-- Temperature Model Section -->
+        <div class="model-section">
+            <div class="model-header">
+                <div class="model-title">
+                    <i class="fas fa-thermometer-half"></i>Temperature Model Analysis
+                </div>
+            </div>
+            
+            <div class="parameter-grid">
+                <div class="parameter-card">
+                    <div class="parameter-name">a1 Coefficient</div>
+                    <div class="parameter-value input-value" id="paramA1">1.5</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">a2 Coefficient</div>
+                    <div class="parameter-value input-value" id="paramA2">0.8</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Tau (time constant)</div>
+                    <div class="parameter-value input-value" id="paramTauT">60.0 s</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Max Temperature</div>
+                    <div class="parameter-value calculated-value" id="paramMaxTemp">542.6 °C</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Temp Rise</div>
+                    <div class="parameter-value calculated-value" id="paramTempRise">42.6 °C</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Thermal Time Constant</div>
+                    <div class="parameter-value calculated-value" id="paramThermalTau">58.3 s</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-fire"></i>Temperature Dynamics
+                </div>
+                <div id="temperatureAnalysisChart" class="uplot-chart"></div>
+                <div class="chart-legend" id="temperatureAnalysisLegend"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stress Analysis Tab -->
+    <div class="tab-pane fade" id="stress-analysis" role="tabpanel">
+        <!-- Stress Model Section -->
+        <div class="model-section">
+            <div class="model-header">
+                <div class="model-title">
+                    <i class="fas fa-weight-hanging"></i>Stress Model Analysis
+                </div>
+            </div>
+            
+            <div class="parameter-grid">
+                <div class="parameter-card">
+                    <div class="parameter-name">K Surface</div>
+                    <div class="parameter-value input-value" id="paramKSurface">150.0</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">K Bore</div>
+                    <div class="parameter-value input-value" id="paramKBore">180.0</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Stress Limit</div>
+                    <div class="parameter-value input-value" id="paramStressLimit">231.0 MPa</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Safety Margin</div>
+                    <div class="parameter-value input-value" id="paramSafetyMargin">15.0 MPa</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Max Surface Stress</div>
+                    <div class="parameter-value calculated-value" id="paramMaxSurfaceStress">189.3 MPa</div>
+                </div>
+                <div class="parameter-card">
+                    <div class="parameter-name">Max Bore Stress</div>
+                    <div class="parameter-value calculated-value" id="paramMaxBoreStress">176.8 MPa</div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-compress-alt"></i>Rotor Stress vs Load Startup
+                </div>
+                <div id="stressLoadChart" class="uplot-chart"></div>
+                <div class="chart-legend" id="stressLoadLegend"></div>
+            </div>
+            
+            <div class="chart-container">
+                <div class="chart-title">
+                    <i class="fas fa-exclamation-circle"></i>Stress Limits and Margins
+                </div>
+                <div id="stressLimitsChart" class="uplot-chart"></div>
+                <div class="chart-legend" id="stressLimitsLegend"></div>
+            </div>
+        </div>
+    </div>
+</div>

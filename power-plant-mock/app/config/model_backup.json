@@ -1,0 +1,43 @@
+{
+  "backup_timestamp": "2024-01-15T10:30:00Z",
+  "models": {
+    "pressure": {
+      "C1": 272.7,
+      "beta": 1.0,
+      "name": "steam_pressure",
+      "description": "Steam pressure dynamics model with load-dependent parameters"
+    },
+    "temperature": {
+      "a1": 1.5,
+      "a2": 1.3,
+      "base_temperature": 500.0,
+      "pressure_temp_coeff": 70.0,
+      "spray_effectiveness": 100.0,
+      "name": "steam_temperature",
+      "description": "Steam temperature dynamics with superheater and attemperator models"
+    },
+    "turbine_power": {
+      "T_r": 10.0,
+      "P_HP_ratio": 0.35,
+      "P_LP_ratio": 0.65,
+      "name": "turbine_power",
+      "description": "Turbine power generation model with HP and LP sections"
+    },
+    "stress": {
+      "E": 165000.0,
+      "alpha": 0.000014346,
+      "nu": 0.3,
+      "R1": 0.035,
+      "R6": 0.3305,
+      "n_cylinders": 6,
+      "name": "thermal_stress",
+      "description": "Thermal stress dynamics model for turbine rotor"
+    }
+  },
+  "operating_limits": {
+    "max_pressure_deviation": 0.01,
+    "max_temperature_deviation": 5.6,
+    "max_stress_amplitude": 231.0,
+    "fatigue_life_expenditure": 0.0001
+  }
+}

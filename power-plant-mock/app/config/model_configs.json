@@ -1,0 +1,24 @@
+{
+  "models": [
+    {
+      "name": "water_level",
+      "module": "models.water_level",
+      "class": "WaterLevelModel",
+      "description": "Drum water level dynamics model",
+      "parameters": {
+        "drum_volume": 150.0,
+        "time_constant": 120.0
+      }
+    },
+    {
+      "name": "combustion",
+      "module": "models.combustion", 
+      "class": "CombustionModel",
+      "description": "Combustion efficiency and emissions model",
+      "parameters": {
+        "base_efficiency": 0.85,
+        "air_fuel_ratio": 15.0
+      }
+    }
+  ]
+}

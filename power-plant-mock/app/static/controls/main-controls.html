@@ -1,0 +1,44 @@
+<div class="main-controls">
+    <h5 class="fw-bold mb-3 text-primary">Simulation Parameters</h5>
+    
+    <div class="mb-3">
+        <label class="form-label">Initial Load (pu)</label>
+        <input type="number" class="form-control" id="initialLoad" min="0.1" max="1.0" step="0.1" value="0.4">
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Final Load (pu)</label>
+        <input type="number" class="form-control" id="finalLoad" min="0.1" max="1.0" step="0.1" value="0.9">
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Duration (s)</label>
+        <input type="number" class="form-control" id="duration" min="10" max="1000" value="300">
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Scenario Type</label>
+        <select class="form-select" id="scenarioType">
+            <option value="ramp">Ramp Transition</option>
+            <option value="step">Step Change</option>
+        </select>
+    </div>
+
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" id="includePower" checked>
+        <label class="form-check-label">Include Power Model</label>
+    </div>
+
+    <div class="form-check form-switch mb-4">
+        <input class="form-check-input" type="checkbox" id="includeStress" checked>
+        <label class="form-check-label">Include Stress Analysis</label>
+    </div>
+
+    <button class="btn btn-simulate" id="runSimulation">
+        <i class="fas fa-play-circle me-2"></i>Run Simulation
+    </button>
+    
+    <button class="btn btn-outline-secondary w-100" id="resetParams">
+        <i class="fas fa-redo me-2"></i>Reset Parameters
+    </button>
+</div>

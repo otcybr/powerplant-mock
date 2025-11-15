@@ -1,0 +1,85 @@
+{
+  "backup_timestamp": "2025-10-23T01:19:05.519074",
+  "models": {
+    "pressure": {
+      "parameters": {
+        "C1": 272.7,
+        "beta": 1.0
+      },
+      "model_info": {
+        "name": "steam_pressure",
+        "description": "Steam pressure dynamics model with load-dependent parameters",
+        "parameters": {
+          "C1": 272.7,
+          "beta": 1.0
+        },
+        "initialized": true
+      }
+    },
+    "temperature": {
+      "parameters": {
+        "a1": 1.5,
+        "a2": 1.3,
+        "base_temperature": 500.0,
+        "pressure_temp_coeff": 70.0,
+        "spray_effectiveness": 100.0
+      },
+      "model_info": {
+        "name": "steam_temperature",
+        "description": "Steam temperature dynamics with superheater and attemperator models",
+        "parameters": {
+          "a1": 1.5,
+          "a2": 1.3,
+          "base_temperature": 500.0,
+          "pressure_temp_coeff": 70.0,
+          "spray_effectiveness": 100.0
+        },
+        "initialized": true
+      }
+    },
+    "turbine_power": {
+      "parameters": {
+        "T_r": 10.0,
+        "P_HP_ratio": 0.35,
+        "P_LP_ratio": 0.65
+      },
+      "model_info": {
+        "name": "turbine_power",
+        "description": "Turbine power generation model with HP and LP sections",
+        "parameters": {
+          "T_r": 10.0,
+          "P_HP_ratio": 0.35,
+          "P_LP_ratio": 0.65
+        },
+        "initialized": true
+      }
+    },
+    "stress": {
+      "parameters": {
+        "E": 165000.0,
+        "alpha": 1.4346e-05,
+        "nu": 0.3,
+        "R1": 0.035,
+        "R6": 0.3305,
+        "n_cylinders": 6
+      },
+      "model_info": {
+        "name": "thermal_stress",
+        "description": "Thermal stress dynamics model for turbine rotor",
+        "parameters": {
+          "E": 165000.0,
+          "alpha": 1.4346e-05,
+          "nu": 0.3,
+          "R1": 0.035,
+          "R6": 0.3305,
+          "n_cylinders": 6
+        },
+        "initialized": true
+      }
+    }
+  },
+  "metadata": {
+    "total_models": 4,
+    "api_version": "4.0.0"
+  }
+}

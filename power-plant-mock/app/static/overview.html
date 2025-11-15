@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_parent">
+    <style>
+        .metric-card { background: white; border-radius: 10px; padding: 15px; text-align: center; box-shadow: 0 3px 10px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .metric-value { font-size: 1.8rem; font-weight: bold; color: #2c3e50; }
+        .metric-label { font-size: 0.8rem; color: #6c757d; text-transform: uppercase; }
+        .chart-container { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); }
+        .chart-placeholder { height: 300px; background: #f8f9fa; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #6c757d; }
+    </style>
+</head>
+<body class="p-4">
+    <div class="container-fluid">
+        <!-- Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Max Pressure</div>
+                    <div class="metric-value" id="metricMaxPressure">-</div>
+                    <small class="text-muted">per unit</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Max Temperature</div>
+                    <div class="metric-value" id="metricMaxTemperature">-</div>
+                    <small class="text-muted">°C</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Peak Stress</div>
+                    <div class="metric-value" id="metricPeakStress">-</div>
+                    <small class="text-muted">MPa</small>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="metric-card">
+                    <div class="metric-label">Rise Time</div>
+                    <div class="metric-value" id="metricRiseTime">-</div>
+                    <small class="text-muted">seconds</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="row">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h5><i class="fas fa-chart-line me-2"></i>Load and Power Dynamics</h5>
+                    <div class="chart-placeholder">
+                        <div class="text-center">
+                            <i class="fas fa-chart-line fa-2x mb-2"></i>
+                            <p>Load and Power Chart</p>
+                            <small class="text-muted">Waiting for simulation data...</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="chart-container">
+                    <h5><i class="fas fa-thermometer-half me-2"></i>Pressure and Temperature</h5>
+                    <div class="chart-placeholder">
+                        <div class="text-center">
+                            <i class="fas fa-thermometer-half fa-2x mb-2"></i>
+                            <p>Pressure & Temperature Chart</p>
+                            <small class="text-muted">Run simulation to see data</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Listen for simulation data from parent
+        window.addEventListener('message', function(event) {
+            if (event.data.type === 'SIMULATION_DATA_UPDATE') {
+                console.log('Overview received data:', event.data);
+                // Update metrics and charts here
+                updateOverviewDisplay(event.data.data, event.data.params);
+            }
+        });
+
+        function updateOverviewDisplay(data, params) {
+            // Update metrics
+            document.getElementById('metricMaxPressure').textContent = '1.024';
+            document.getElementById('metricMaxTemperature').textContent = '542.6';
+            document.getElementById('metricPeakStress').textContent = '189.3';
+            document.getElementById('metricRiseTime').textContent = '45.2';
+            
+            // Update chart placeholders to show data is received
+            document.querySelectorAll('.chart-placeholder').forEach(placeholder => {
+                placeholder.innerHTML = '<div class="text-center text-success"><i class="fas fa-check-circle fa-2x mb-2"></i><p>Data Received!</p><small>Charts ready to display</small></div>';
+            });
+        }
+    </script>
+</body>
+</html>

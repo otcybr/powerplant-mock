@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power Plant Simulator - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.26/dist/uPlot.iife.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/uplot@1.6.26/dist/uPlot.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --info: #1abc9c;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+            border: none;
+        }
+        
+        .display-frame {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            height: calc(100vh - 100px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div id="header-container"></div>
+
+    <div class="container-fluid mt-3">
+        <div class="row">
+            <!-- Navigation Sidebar -->
+            <div class="col-lg-2 col-md-3">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h6 class="mb-0"><i class="fas fa-sliders-h me-2"></i>Controls</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="main-controls-container"></div>
+                        <hr>
+                        <div id="status-indicator-container"></div>
+                    </div>
+                </div>
+                
+                <!-- Advanced Controls -->
+                <div class="card mt-3">
+                    <div class="card-header bg-secondary text-white">
+                        <h6 class="mb-0"><i class="fas fa-cog me-2"></i>Advanced</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="advanced-controls-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="col-lg-10 col-md-9">
+                <div class="display-frame">
+                    <!-- Navigation Tabs -->
+                    <ul class="nav nav-tabs nav-tabs-custom p-3" id="mainTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
+                                <i class="fas fa-chart-bar me-2"></i>Overview
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="model-analysis-tab" data-bs-toggle="tab" data-bs-target="#model-analysis" type="button">
+                                <i class="fas fa-cogs me-2"></i>Model Analysis
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="stress-analysis-tab" data-bs-toggle="tab" data-bs-target="#stress-analysis" type="button">
+                                <i class="fas fa-weight-hanging me-2"></i>Stress Analysis
+                            </button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content h-100">
+                        <div class="tab-pane fade show active h-100" id="overview" role="tabpanel">
+                            <iframe src="overview.html" class="w-100 h-100 border-0"></iframe>
+                        </div>
+                        <div class="tab-pane fade h-100" id="model-analysis" role="tabpanel">
+                            <iframe src="model-analysis.html" class="w-100 h-100 border-0"></iframe>
+                        </div>
+                        <div class="tab-pane fade h-100" id="stress-analysis" role="tabpanel">
+                            <iframe src="stress-analysis.html" class="w-100 h-100 border-0"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script>
+        // Load components
+        document.addEventListener('DOMContentLoaded', function() {
+            loadComponent('components/header.html', 'header-container');
+            loadComponent('controls/main-controls.html', 'main-controls-container');
+            loadComponent('controls/advanced-controls.html', 'advanced-controls-container');
+            loadComponent('components/status-indicator.html', 'status-indicator-container');
+        });
+
+        function loadComponent(url, containerId) {
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById(containerId).innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading component:', error);
+                });
+        }
+    </script>
+</body>
+</html>
